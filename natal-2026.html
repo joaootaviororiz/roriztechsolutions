@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Operação Natal 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f0;color:#19362c;font:16px system-ui}main{max-width:960px;margin:auto;padding:22px 16px}header{background:#153d30;color:white;padding:24px;border-radius:16px;border-bottom:5px solid #daa85e}h1,h2,p{margin:0}h2{font-size:1.15rem;margin-bottom:10px}header p{margin-top:5px}section,article,dialog{background:white;border:1px solid #cfded4;border-radius:12px;padding:15px}section,.summary{margin:13px 0}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}article strong{display:block;font-size:1.35rem}article:last-child{background:#e0eee4}.form,.actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}label{display:grid;gap:4px;font-weight:600}input,select,button{font:inherit;color:inherit;border:1px solid #869e91;border-radius:7px;padding:8px;background:white}input{max-width:100%}button{cursor:pointer}.primary{background:#176044;color:#fff}.danger{color:#932c22}a{color:#176044}table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid #dce7de;padding:8px 5px}td{overflow-wrap:anywhere}td.currency{white-space:nowrap}td button{margin:2px;padding:5px}dialog::backdrop{background:#19362c88}dialog{max-width:calc(100% - 32px);color:inherit}.note,footer{margin-top:14px}footer{border-top:1px solid #cfded4;padding-top:14px}.scroll{overflow:auto}:focus-visible{outline:3px solid #358368;outline-offset:2px}
+</style>
+<main><header><h1>Operação Natal 2026</h1><p id="subtitle">Controle de despesas e contribuições</p></header>
+<div class="summary" aria-live="polite"><article>Despesas cadastradas<strong id="expenses">—</strong></article><article>Entradas recebidas<strong id="income">—</strong></article><article><span id="balanceLabel">Falta cobrir</span><strong id="balance">—</strong></article></div>
+<p id="snapshot" hidden></p>
+<div id="editor" hidden><section><h2 id="heading">Novo lançamento</h2><form class="form" id="entry">
+<label>Tipo<select id="kind"><option value="expense">Despesa</option><option value="income">Entrada</option></select></label><label>Descrição<input id="description" maxlength="150" required></label><label>Valor (R$)<input id="amount" inputmode="decimal" placeholder="0,00" required></label><button class="primary" id="save">Adicionar</button><button type="button" id="cancel" hidden>Cancelar</button></form></section>
+<section><h2>Lançamentos</h2><label>Mostrar<select id="filter"><option value="all">Todos</option><option value="expense">Despesas</option><option value="income">Entradas</option></select></label><div class="scroll"><table><thead><tr><th scope="col">Descrição</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<div class="actions"><button id="share">Gerar link do resumo</button><button id="backup">Baixar backup</button><button id="restore">Importar backup</button><input type="file" id="file" accept=".json,application/json" hidden></div><div id="shareBox" hidden><label class="note">Link para compartilhar os totais<input id="shareUrl" readonly></label><button id="copy">Copiar link</button></div>
+<p class="note" id="message" role="status"></p><p class="note">Os lançamentos ficam neste navegador. Você pode importar o backup do app anterior.</p></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"><h2 id="dialogTitle">Confirmar lançamento</h2><p id="question"></p><form method="dialog" class="actions note"><button value="cancel" autofocus>Cancelar</button><button value="confirm" id="confirmAction" class="danger">Confirmar</button></form></dialog>
+<footer><p>Foi desenvolvido por mim, <strong>João Otávio Mota Roriz</strong></p><nav aria-label="Links do autor"><a href="https://roriztechsolutions.vercel.app/">RorizTechSolutions</a> · <a href="https://github.com/joaootaviororiz">GitHub</a> · <a href="https://www.linkedin.com/in/joaootaviororiz">LinkedIn</a> · <a href="https://www.instagram.com/joaootaviororiz/">Instagram</a></nav></footer></main>
+<script>
+const get = id => document.getElementById(id);
+const storageKey = 'controle-natal-2026-v1';
+const currency = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const format = cents => currency.format(cents / 100);
+let entries = [], editing = null;
+function valid(data) {
+  return Array.isArray(data) && data.every(row => row && typeof row.id === 'string' && ['expense','income'].includes(row.type) && typeof row.description === 'string' && row.description.trim() && row.description.length <= 150 && Number.isSafeInteger(row.cents) && row.cents > 0) && new Set(data.map(row => row.id)).size === data.length && Number.isSafeInteger(data.reduce((sum,row) => sum + row.cents,0));
+}
+function totals() {
+  let expenses = 0, income = 0;
+  for (const row of entries) {
+    if (row.type === 'expense') expenses += row.cents;
+    else income += row.cents;
+  }
+  return [expenses,income];
+}
+function showTotals(expenses,income) {
+  get('expenses').textContent = format(expenses);
+  get('income').textContent = format(income);
+  get('balanceLabel').textContent = income < expenses ? 'Falta cobrir' : 'Saldo disponível';
+  get('balance').textContent = format(Math.abs(income-expenses));
+}
+function render() {
+  showTotals(...totals());
+  const rows = get('rows'), filter = get('filter').value;
+  rows.replaceChildren();
+  for (const entry of entries) {
+    if (filter !== 'all' && filter !== entry.type) continue;
+    const row = rows.insertRow();
+    row.insertCell().textContent = entry.description;
+    row.insertCell().textContent = entry.type === 'expense' ? 'Despesa' : 'Entrada';
+    const value = row.insertCell();
+    value.className = 'currency';
+    value.textContent = format(entry.cents);
+    const actions = row.insertCell();
+    for (const [label,action] of [['Editar',() => edit(entry)],['Excluir',() => remove(entry)]]) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = label;
+      button.setAttribute('aria-label',label + ' ' + entry.description);
+      button.onclick = action;
+      actions.append(button);
+    }
+  }
+  if (!rows.rows.length) {
+    const empty = rows.insertRow().insertCell();
+    empty.colSpan = 4; empty.textContent = 'Nenhum lançamento para exibir.';
+  }
+}
+function commit(next,message) {
+  try { localStorage.setItem(storageKey,JSON.stringify(next)); }
+  catch { message = 'Alteração aplicada nesta tela. Baixe um backup para guardar os dados.'; }
+  entries = next;
+  get('shareBox').hidden = true;
+  render();
+  get('message').textContent = message;
+}
+function reset() {
+  editing = null; get('entry').reset();
+  get('heading').textContent = 'Novo lançamento'; get('save').textContent = 'Adicionar';
+  get('cancel').hidden = true;
+}
+function edit(entry) {
+  editing = entry.id;
+  get('kind').value = entry.type;
+  get('description').value = entry.description;
+  get('amount').value = (entry.cents/100).toFixed(2).replace('.',',');
+  get('heading').textContent = 'Editar lançamento'; get('save').textContent = 'Salvar';
+  get('cancel').hidden = false; get('description').focus();
+}
+function ask(title,question,label) {
+  const dialog = get('dialog'); dialog.returnValue = 'cancel';
+  get('dialogTitle').textContent = title; get('question').textContent = question;
+  get('confirmAction').textContent = label;
+  return new Promise(resolve => {
+    dialog.addEventListener('close',() => resolve(dialog.returnValue === 'confirm'),{once:true});
+    dialog.showModal();
+  });
+}
+async function remove(entry) {
+  if (!await ask('Excluir lançamento','Excluir “' + entry.description + '”?','Excluir')) return;
+  if (editing === entry.id) reset();
+  commit(entries.filter(row => row.id !== entry.id),'Lançamento excluído.');
+  get('filter').focus();
+}
+get('entry').onsubmit = event => {
+  event.preventDefault();
+  const description = get('description').value.trim();
+  const amount = get('amount').value.trim();
+  const match = amount.match(/^([0-9]{1,9}|[0-9]{1,3}(?:[.][0-9]{3}){1,2})(?:,([0-9]{1,2}))?$/) || amount.match(/^([0-9]{1,9})[.]([0-9]{1,2})$/);
+  const cents = match ? Number(match[1].replaceAll('.',''))*100 + Number((match[2] || '').padEnd(2,'0')) : 0;
+  if (!description || cents <= 0) {
+    get('message').textContent = 'Informe uma descrição e um valor maior que zero, como 125,50.'; return;
+  }
+  const record = {id:editing ?? crypto.randomUUID(),type:get('kind').value,description,cents};
+  const next = editing === null ? [...entries,record] : entries.map(row => row.id === editing ? record : row);
+  if (!valid(next)) { get('message').textContent = 'Não foi possível salvar esse lançamento.'; return; }
+  const message = editing === null ? 'Lançamento adicionado.' : 'Lançamento atualizado.';
+  reset(); get('filter').value = 'all'; commit(next,message);
+};
+get('cancel').onclick = reset;
+get('filter').onchange = render;
+get('backup').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(entries,null,2)],{type:'application/json'}));
+  const link = document.createElement('a'); link.href = url; link.download = 'backup-natal-2026.json'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+};
+get('restore').onclick = () => get('file').click();
+get('file').onchange = async event => {
+  const file = event.target.files[0]; event.target.value = ''; if (!file) return;
+  let backup;
+  try { backup = JSON.parse(await file.text()); if (!valid(backup)) throw Error('Backup inválido'); }
+  catch { get('message').textContent = 'Selecione um backup gerado pelo controle.'; return; }
+  if (entries.length && !await ask('Importar backup','Substituir os lançamentos atuais pelos do backup?','Importar')) return;
+  reset(); get('filter').value = 'all'; commit(backup,'Backup importado.');
+};
+get('share').onclick = () => {
+  const url = new URL(location.href); url.hash = 'resumo=' + [...totals(),Date.now()].join(',');
+  get('shareUrl').value = url.href; get('shareBox').hidden = false; get('shareUrl').select();
+};
+get('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(get('shareUrl').value); get('message').textContent = 'Link copiado.'; }
+  catch { get('shareUrl').select(); get('message').textContent = 'Copie o link selecionado.'; }
+};
+const snapshot = location.hash.match(/^#resumo=([0-9]{1,16}),([0-9]{1,16}),([0-9]{13})$/);
+if (snapshot && snapshot.slice(1).map(Number).every(Number.isSafeInteger)) {
+  const [expenses,income,date] = snapshot.slice(1).map(Number);
+  showTotals(expenses,income); get('subtitle').textContent = 'Resumo financeiro da festa';
+  get('snapshot').hidden = false;
+  get('snapshot').textContent = 'Totais em ' + new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(date) + '. Gere outro link para compartilhar atualizações.';
+} else {
+  try { const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]'); if (valid(saved)) entries = saved; }
+  catch { get('message').textContent = 'Os dados locais não puderam ser lidos. Você pode importar um backup.'; }
+  get('editor').hidden = false; render();
+}
+</script></html>
