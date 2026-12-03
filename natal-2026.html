@@ -13,11 +13,15 @@ header a:not([hidden]){color:#ffdc8d;display:inline-block;margin-top:10px}html{s
 </style>
 <main><header><h1>Operação Natal 2026</h1><p id="subtitle">Controle de despesas e contribuições</p><a id="ledger-link" href="#ledger" hidden>Ver lançamentos</a></header>
 <div class="summary" aria-live="polite"><article>Despesas cadastradas<strong id="expenses">—</strong></article><article>Entradas recebidas<strong id="income">—</strong></article><article><span id="balanceLabel">Falta cobrir</span><strong id="balance">—</strong></article></div>
-<p id="snapshot" hidden></p>
+<p id="snapshot" class="note" hidden></p>
+<div id="shared-ledger" hidden>
+<section aria-labelledby="shared-expense-title"><h2 id="shared-expense-title">Despesas</h2><table><thead><tr><th scope="col">Descrição</th><th scope="col">Valor</th></tr></thead><tbody id="shared-expenses"></tbody></table></section>
+<section aria-labelledby="shared-income-title"><h2 id="shared-income-title">Entradas</h2><table><thead><tr><th scope="col">Descrição</th><th scope="col">Valor</th></tr></thead><tbody id="shared-income"></tbody></table></section>
+</div>
 <div id="editor" hidden><section><h2 id="heading">Novo lançamento</h2><form class="form" id="entry">
 <label>Tipo<select id="kind"><option value="expense">Despesa</option><option value="income">Entrada</option></select></label><label>Descrição<input id="description" maxlength="150" required></label><label>Valor (R$)<input id="amount" inputmode="decimal" placeholder="0,00" required></label><button class="primary" id="save">Adicionar</button><button type="button" id="cancel" hidden>Cancelar</button></form></section>
 <section id="ledger"><h2>Lançamentos</h2><label>Mostrar<select id="filter"><option value="all">Todos</option><option value="expense">Despesas</option><option value="income">Entradas</option></select></label><div class="scroll"><table><thead><tr><th scope="col">Descrição</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<div class="actions"><button id="share">Gerar link do resumo</button><button id="backup">Baixar backup</button><button id="restore">Importar backup</button><input type="file" id="file" accept=".json,application/json" hidden></div><div id="shareBox" hidden><label class="note">Link para compartilhar os totais<input id="shareUrl" readonly></label><button id="copy">Copiar link</button></div>
+<div class="actions"><button id="share">Gerar link do resumo</button><button id="backup">Baixar backup</button><button id="restore">Importar backup</button><input type="file" id="file" accept=".json,application/json" hidden></div><div id="shareBox" hidden><label class="note">Link para compartilhar totais e lançamentos<input id="shareUrl" readonly></label><button id="copy">Copiar link</button></div>
 <p class="note" id="message" role="status"></p><p class="note">Os lançamentos ficam neste navegador. Você pode importar o backup do app anterior.</p></div>
 <dialog id="dialog" aria-labelledby="dialogTitle"><h2 id="dialogTitle">Confirmar lançamento</h2><p id="question"></p><form method="dialog" class="actions note"><button value="cancel" autofocus>Cancelar</button><button value="confirm" id="confirmAction" class="danger">Confirmar</button></form></dialog>
 <footer><p>Desenvolvido por <strong>João Otávio Mota Roriz</strong></p><nav aria-label="Links do autor"><a href="https://roriztechsolutions.vercel.app/">RorizTechSolutions</a> <span aria-hidden="true">·</span> <a href="https://github.com/joaootaviororiz">GitHub</a> <span aria-hidden="true">·</span> <a href="https://www.linkedin.com/in/joaootaviororiz">LinkedIn</a> <span aria-hidden="true">·</span> <a href="https://www.instagram.com/joaootaviororiz/">Instagram</a></nav></footer></main>
@@ -30,9 +34,9 @@ let entries = [], editing = null;
 function valid(data) {
   return Array.isArray(data) && data.every(row => row && typeof row.id === 'string' && ['expense','income'].includes(row.type) && typeof row.description === 'string' && row.description.trim() && row.description.length <= 150 && Number.isSafeInteger(row.cents) && row.cents > 0) && new Set(data.map(row => row.id)).size === data.length && Number.isSafeInteger(data.reduce((sum,row) => sum + row.cents,0));
 }
-function totals() {
+function totals(records = entries) {
   let expenses = 0, income = 0;
-  for (const row of entries) {
+  for (const row of records) {
     if (row.type === 'expense') expenses += row.cents;
     else income += row.cents;
   }
@@ -138,19 +142,73 @@ get('file').onchange = async event => {
   reset(); get('filter').value = 'all'; commit(backup,'Backup importado.');
 };
 get('share').onclick = () => {
-  const url = new URL(location.href); url.hash = 'resumo=' + [...totals(),Date.now()].join(',');
+  const url = new URL(location.href);
+  const records = entries.map(({type,description,cents}) => [type,description,cents]);
+  url.hash = 'lancamentos=' + encodeURIComponent(JSON.stringify([Date.now(),records]));
   get('shareUrl').value = url.href; get('shareBox').hidden = false; get('shareUrl').select();
 };
 get('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(get('shareUrl').value); get('message').textContent = 'Link copiado.'; }
   catch { get('shareUrl').select(); get('message').textContent = 'Copie o link selecionado.'; }
 };
-const snapshot = location.hash.match(/^#resumo=([0-9]{1,16}),([0-9]{1,16}),([0-9]{13})$/);
-if (snapshot && snapshot.slice(1).map(Number).every(Number.isSafeInteger)) {
-  const [expenses,income,date] = snapshot.slice(1).map(Number);
-  showTotals(expenses,income); get('subtitle').textContent = 'Resumo financeiro da festa';
+const initialHash = location.hash;
+const detailedPrefix = '#lancamentos=';
+const legacySummary = initialHash.match(/^#resumo=([0-9]{1,16}),([0-9]{1,16}),([0-9]{13})$/);
+
+function readSharedLedger(hash) {
+  const [date, rows] = JSON.parse(decodeURIComponent(hash.slice(detailedPrefix.length)));
+  if (!Number.isSafeInteger(date) || date <= 0 || date > 8640000000000000 || !Array.isArray(rows)) throw Error('Resumo inválido');
+  const records = rows.map(([type,description,cents],index) => ({id:String(index),type,description,cents}));
+  if (!valid(records)) throw Error('Lançamentos inválidos');
+  return {date,records};
+}
+
+function renderSharedRows(id,records,type) {
+  const table = get(id);
+  for (const record of records) {
+    if (record.type !== type) continue;
+    const row = table.insertRow();
+    row.insertCell().textContent = record.description;
+    const amount = row.insertCell();
+    amount.className = 'currency';
+    amount.textContent = format(record.cents);
+  }
+  if (!table.rows.length) {
+    const empty = table.insertRow().insertCell();
+    empty.colSpan = 2;
+    empty.textContent = type === 'expense' ? 'Nenhuma despesa registrada.' : 'Nenhuma entrada registrada.';
+  }
+}
+
+function showSnapshot(date) {
+  get('subtitle').textContent = 'Resumo financeiro da festa';
   get('snapshot').hidden = false;
-  get('snapshot').textContent = 'Totais em ' + new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(date) + '. Gere outro link para compartilhar atualizações.';
+  get('snapshot').textContent = 'Resumo gerado em ' + new Intl.DateTimeFormat('pt-BR',{
+    dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'
+  }).format(date) + '.';
+}
+
+window.addEventListener('hashchange',() => {
+  const isSummary = hash => hash.startsWith(detailedPrefix) || hash.startsWith('#resumo=');
+  if (location.hash !== initialHash && (isSummary(location.hash) || isSummary(initialHash))) location.reload();
+});
+
+if (initialHash.startsWith(detailedPrefix)) {
+  try {
+    const {date,records} = readSharedLedger(initialHash);
+    showTotals(...totals(records));
+    showSnapshot(date);
+    renderSharedRows('shared-expenses',records,'expense');
+    renderSharedRows('shared-income',records,'income');
+    get('shared-ledger').hidden = false;
+  } catch {
+    get('snapshot').hidden = false;
+    get('snapshot').textContent = 'Este link do resumo está incompleto ou é inválido.';
+  }
+} else if (legacySummary && legacySummary.slice(1).map(Number).every(Number.isSafeInteger)) {
+  const [expenses,income,date] = legacySummary.slice(1).map(Number);
+  showTotals(expenses,income);
+  showSnapshot(date);
 } else {
   try { const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]'); if (valid(saved)) entries = saved; }
   catch { get('message').textContent = 'Os dados locais não puderam ser lidos. Você pode importar um backup.'; }
