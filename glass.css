@@ -137,3 +137,70 @@ h1 em { color: var(--accent); }
   :root[data-theme="dark"] { --glass: #1d3037; --glass-strong: #1d3037; }
 }
 .btn-lime, .skip { color: #1b332c; }
+
+/* Legibilidade: nenhum texto de leitura abaixo de 11px, corpo dos cards em 14–15px. */
+.eyebrow { font-size: 12px; }
+.brand small { font-size: 11px; }
+.menu { font-size: 14px; }
+.theme-toggle, .menu-button { font-size: 13px; }
+.btn { font-size: 14px; }
+.hero-top { font-size: 13px; }
+.hero-foot { font-size: 14px; }
+.skills { font-size: 13px; }
+.art-caption { font-size: 11px; }
+.art-label { font-size: 13px; }
+.section-head > p, .journey-intro p { font-size: 15px; }
+.visual-number { font-size: 12px; }
+.mesa-sub, .remote-detail { font-size: 12px; }
+.voice-caption { font-size: 13px; }
+.project-meta { font-size: 12px; }
+.project p { font-size: 15px; }
+.project-note { font-size: 13px !important; }
+.tag { font-size: 12px; padding: 5px 12px; }
+.text-link { font-size: 14px; }
+.principles span, .service-num { font-size: 12px; }
+.principles p { font-size: 14px; }
+.signature span { font-size: 13px; }
+.period { font-size: 12px; letter-spacing: .04em; }
+.role { font-size: 14px; }
+.experience p { font-size: 15px; }
+.experience-details { font-size: 14px; }
+.current { font-size: 11px; padding: 3px 10px; }
+.education strong { font-size: 15px; }
+.education p { font-size: 13px; }
+.service p { font-size: 15px; }
+.contact-bottom p { font-size: 15px; }
+.contact-email { font-size: 14px; }
+.socials { font-size: 14px; }
+.footer-bottom { font-size: 12px; }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .menu { font-size: 13px; }
+}
+@media (max-width: 1000px) {
+  .art-label { font-size: 12px; }
+}
+@media (max-width: 760px) {
+  .brand small { font-size: 10px; }
+  .hero-top, .skills { font-size: 12px; }
+  .period { font-size: 11px; }
+  .project p, .experience p, .service p { font-size: 14px; }
+}
+
+/* Projeto 04: card largo com visual próprio, espelhando o projeto 03. */
+.etl-project { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+.etl-visual { order: 2; height: 100%; min-height: 310px; flex-direction: column; gap: 22px; background: var(--art); border-left: 1px solid var(--line); }
+.pipeline { display: flex; align-items: center; }
+.node { display: grid; gap: 3px; min-width: 108px; padding: 14px 16px; text-align: center; border: 1px solid var(--line); border-radius: 14px; background: var(--glass); box-shadow: inset 0 1px 0 var(--glass-edge); }
+.node b { font: 600 15px Manrope, sans-serif; color: var(--ink); }
+.node span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.node-mid { border-color: var(--accent); }
+.pipe { position: relative; width: 30px; height: 2px; background: var(--accent); opacity: .7; }
+.pipe::after { content: ''; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left: 6px solid var(--accent); border-right: 0; }
+@media (max-width: 760px) {
+  .etl-project { grid-template-columns: 1fr; }
+  .etl-visual { order: 0; min-height: 270px; border-left: 0; border-bottom: 1px solid var(--line); }
+  .node { min-width: 0; padding: 10px 11px; }
+  .node b { font-size: 13px; }
+  .node span { font-size: 10px; letter-spacing: .06em; }
+  .pipe { width: 16px; }
+}
