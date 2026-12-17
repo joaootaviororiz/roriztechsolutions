@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Operação Natal 2026 · Organizador</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c0a11">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1c0a11;--ink:#fbf3e6;--mute:rgba(251,243,230,.66);--faint:rgba(251,243,230,.42);
+  --glass:rgba(255,255,255,.07);--glass-strong:rgba(255,255,255,.11);--line:rgba(255,255,255,.14);--line-soft:rgba(255,255,255,.08);
+  --gold:#f2c66d;--gold-2:#dfa443;--green:#5fd39a;--red:#ff8f8f;--wine:#7a1a2c;
+  --radius:22px;--radius-sm:14px;--blur:saturate(160%) blur(18px);
+  --shadow:0 20px 50px -20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
+  --ease:cubic-bezier(.22,.8,.26,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-bottom:120px}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;background:var(--bg);padding-bottom:110px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* fundo: luzes suaves + neve */
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;background:
+  radial-gradient(40% 35% at 15% 10%,rgba(181,38,62,.55),transparent 70%),
+  radial-gradient(35% 30% at 90% 20%,rgba(31,110,74,.45),transparent 70%),
+  radial-gradient(45% 40% at 70% 95%,rgba(223,164,67,.25),transparent 70%),
+  radial-gradient(30% 30% at 5% 85%,rgba(31,110,74,.35),transparent 70%),
+  linear-gradient(160deg,#2a0c16,#16070d 60%,#0d1a14);
+  animation:drift 30s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;background-image:
+  radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 120px 80px,#fff,transparent),
+  radial-gradient(2.5px 2.5px at 200px 150px,rgba(255,255,255,.8),transparent),radial-gradient(1.5px 1.5px at 60px 200px,#fff,transparent),
+  radial-gradient(2px 2px at 260px 40px,rgba(255,255,255,.7),transparent);
+  background-size:300px 240px;animation:snow 22s linear infinite}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.05)}}
+@keyframes snow{to{background-position:60px 240px}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+h1,h2,p{margin:0}
+main{max-width:980px;margin:auto;padding:28px 18px}
+a{color:var(--gold);text-underline-offset:3px}
+
+.glass,section,.summary article,dialog{background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--shadow)}
+section,.summary,#snapshot{margin:16px 0;animation:rise .6s var(--ease) both}
+section{padding:22px}
+section h2{font-size:1.12rem;font-weight:800;letter-spacing:-.01em;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+section h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+
+/* cabeçalho */
+header{position:relative;overflow:hidden;padding:34px 30px;border-radius:28px;background:linear-gradient(135deg,rgba(152,36,55,.55),rgba(90,18,34,.35));border:1px solid rgba(242,198,109,.35);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--shadow);animation:rise .6s var(--ease) both}
+header::after{content:"🎄";position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:4.6rem;opacity:.9;filter:drop-shadow(0 8px 20px rgba(0,0,0,.4))}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+header h1{font-size:clamp(1.8rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;padding-right:90px}
+header p{color:var(--mute);margin-top:6px}
+header a:not([hidden]){display:inline-flex;margin-top:16px}
+
+/* resumo */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;animation-delay:.08s}
+.summary article{padding:20px 22px;color:var(--mute);font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:transform .35s var(--ease),background .35s}
+.summary article:hover{transform:translateY(-3px);background:var(--glass-strong)}
+.summary strong{display:block;margin-top:8px;color:var(--ink);font-size:1.75rem;font-weight:800;letter-spacing:-.02em;text-transform:none;font-variant-numeric:tabular-nums}
+.summary article:nth-child(1) strong{color:#ffb4b4}
+.summary article:nth-child(2) strong{color:var(--green)}
+.summary article:last-child{background:linear-gradient(135deg,rgba(242,198,109,.2),rgba(242,198,109,.05));border-color:rgba(242,198,109,.4)}
+.summary article:last-child strong{color:var(--gold)}
+.summary article[data-state="ok"]{background:linear-gradient(135deg,rgba(95,211,154,.22),rgba(95,211,154,.05));border-color:rgba(95,211,154,.45)}
+.summary article[data-state="ok"] strong{color:var(--green)}
+
+.note{color:var(--mute);font-size:.92rem;margin-top:12px}
+#snapshot{padding:14px 18px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--line-soft)}
+
+/* formulários */
+.form,.actions{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.actions{margin-top:14px}
+label{display:grid;gap:6px;font-size:.8rem;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.form label{flex:1 1 160px}
+input,select{font:inherit;font-size:1rem;color:var(--ink);background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;min-height:48px;width:100%;transition:border-color .25s,box-shadow .25s,background .25s}
+input::placeholder{color:var(--faint)}
+input:hover,select:hover{border-color:rgba(255,255,255,.26)}
+input:focus,select:focus{outline:none;border-color:var(--gold);background:rgba(0,0,0,.3);box-shadow:0 0 0 4px rgba(242,198,109,.18)}
+select{appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat}
+option{background:#2a0f17;color:var(--ink)}
+#ledger>label{display:inline-grid}#filter{width:auto;min-width:190px}
+#ledger th:nth-child(3){text-align:right}
+
+/* botões */
+button,.btn{appearance:none;font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid var(--line);background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 1px 0 rgba(255,255,255,.15);transition:transform .25s var(--ease),background .25s,box-shadow .25s,border-color .25s,opacity .25s;text-decoration:none}
+button:hover,.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.28)}
+button:active,.btn:active{transform:translateY(0) scale(.98)}
+button:disabled{opacity:.5;cursor:progress;transform:none}
+.primary{color:#3a0c16;border-color:transparent;background:linear-gradient(135deg,#ffe0a0,var(--gold) 45%,var(--gold-2));box-shadow:0 10px 28px -10px rgba(242,198,109,.75),inset 0 1px 0 rgba(255,255,255,.6)}
+.primary:hover{background:linear-gradient(135deg,#fff0c8,#f7d184 45%,var(--gold));box-shadow:0 14px 34px -10px rgba(242,198,109,.9),inset 0 1px 0 rgba(255,255,255,.7)}
+.danger{color:#ffd9d9;background:rgba(255,99,99,.16);border-color:rgba(255,143,143,.4)}
+.danger:hover{background:rgba(255,99,99,.28);border-color:rgba(255,143,143,.6)}
+.small{min-height:36px;padding:7px 14px;font-size:.84rem}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* tabelas */
+.scroll{overflow:auto;margin-top:14px;border-radius:var(--radius-sm)}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-variant-numeric:tabular-nums}
+th{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:13px 12px;border-bottom:1px solid var(--line-soft);overflow-wrap:anywhere;transition:background .2s}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(255,255,255,.05)}
+td.currency{white-space:nowrap;font-weight:700;text-align:right}
+th:last-child,td:last-child{text-align:right}
+td .actions-cell{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.badge.expense{background:rgba(255,143,143,.14);color:#ffc0c0}
+.badge.income{background:rgba(95,211,154,.14);color:var(--green)}
+#shared-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+#shared-ledger[hidden]{display:none}
+#shared-ledger section{margin:0}
+#shared-expenses .currency{color:#ffc0c0}#shared-income .currency{color:var(--green)}
+
+/* pix */
+#pix-contribution{background:linear-gradient(135deg,rgba(242,198,109,.16),rgba(255,255,255,.05));border-color:rgba(242,198,109,.38)}
+.pix-key{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:16px 18px;border-radius:var(--radius-sm);background:rgba(0,0,0,.22);border:1px dashed rgba(242,198,109,.45)}
+#pix-key{font-weight:800;font-size:1.05rem;overflow-wrap:anywhere;color:var(--ink)}
+.pix-key small{display:block;color:var(--mute);font-weight:600}
+#pix-status:not(:empty),#message:not(:empty),#admin-status:not(:empty){color:var(--gold)}
+
+/* diálogo */
+dialog{color:var(--ink);background:rgba(40,12,20,.82);padding:26px;max-width:min(440px,calc(100% - 32px));border-radius:var(--radius)}
+dialog[open]{animation:rise .35s var(--ease)}
+dialog::backdrop{background:rgba(10,3,6,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog h2{font-size:1.2rem;margin-bottom:8px}
+dialog p{color:var(--mute)}
+dialog .actions{justify-content:flex-end;margin-top:20px}
+
+/* rodapé */
+footer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(960px,calc(100% - 24px));z-index:5;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));font-size:.86rem;color:var(--mute);background:rgba(28,10,17,.6);border:1px solid var(--line);border-radius:20px;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 16px 40px -16px rgba(0,0,0,.7)}
+footer strong{color:var(--gold)}
+footer a{color:var(--ink);text-decoration:none;opacity:.8;transition:opacity .2s,color .2s}
+footer a:hover{opacity:1;color:var(--gold)}
+footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
+
+@media (max-width:600px){
+  main{padding:16px 12px}
+  header{padding:26px 22px}header::after{font-size:3.2rem;right:14px;top:22px;transform:none}
+  header h1{padding-right:60px}
+  section{padding:18px}
+  .form button{flex:1 1 100%}
+  footer{flex-direction:column;align-items:flex-start;bottom:8px}
+  body{padding-bottom:140px}
+  #ledger thead{display:none}
+  #ledger table,#ledger tbody{display:block}
+  #ledger tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:14px 2px;border-bottom:1px solid var(--line-soft)}
+  #ledger tr:last-child{border-bottom:0}
+  #ledger td{display:block;padding:0;border:0;background:none!important}
+  #ledger td:first-child{grid-column:1/-1;font-weight:700}
+  #ledger td:last-child{grid-column:1/-1;text-align:left}
+  #ledger .actions-cell{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass,section,.summary article,dialog,header,footer,button{background-color:rgba(48,16,26,.92)}
+}
+</style></head>
+<body>
+<main><header><p class="eyebrow">✨ 25 de dezembro</p><h1>Operação Natal 2026</h1><p id="subtitle">Área do organizador</p><a id="ledger-link" class="btn small" href="#ledger" hidden>Ver lançamentos ↓</a></header>
+<div class="summary" id="summary" aria-live="polite" hidden><article>Despesas cadastradas<strong id="expenses">—</strong></article><article>Entradas recebidas<strong id="income">—</strong></article><article id="balanceCard"><span id="balanceLabel">Falta cobrir</span><strong id="balance">—</strong></article></div>
+<p id="snapshot" class="note" role="status">Carregando lançamentos…</p>
+<section id="admin-access" aria-labelledby="admin-title">
+<h2 id="admin-title">Entrar como organizador</h2><p class="note" id="login-hint" style="margin:-6px 0 14px">Entre com seu e-mail e senha de administrador para adicionar, editar e excluir lançamentos.</p>
+<form id="admin-form" class="form" hidden>
+<label>E-mail<input id="admin-email" type="email" autocomplete="username" required></label>
+<label>Senha<input id="admin-password" type="password" autocomplete="current-password" required></label>
+<button class="primary" type="submit">Entrar</button>
+</form>
+<div class="actions"><a id="public-view" class="btn small" href="natal-2026-online.html">Ver página de divulgação ↗</a><button id="logout" class="small" type="button" hidden>Sair</button></div>
+<p id="admin-status" class="note" role="status"></p>
+</section>
+<div id="editor" hidden><section><h2 id="heading">Novo lançamento</h2><form class="form" id="entry">
+<label>Tipo<select id="kind"><option value="expense">Despesa</option><option value="income">Entrada</option></select></label><label>Descrição<input id="description" maxlength="150" placeholder="Ex.: Carvão para o churrasco" required></label><label>Valor (R$)<input id="amount" inputmode="decimal" placeholder="0,00" required></label><button class="primary" id="save">Adicionar</button><button type="button" id="cancel" hidden>Cancelar</button></form>
+<p class="note" id="message" role="status"></p></section>
+<section id="ledger"><h2>Lançamentos</h2><label>Mostrar<select id="filter"><option value="all">Todos</option><option value="expense">Despesas</option><option value="income">Entradas</option></select></label><div class="scroll"><table><thead><tr><th scope="col">Descrição</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="actions"><button id="share" type="button">🔗 Gerar link do resumo</button></div><div id="shareBox" class="actions" hidden><label class="note" style="flex:1 1 260px">Link para compartilhar totais e lançamentos<input id="shareUrl" readonly></label><button id="copy" type="button" class="primary">Copiar link</button></div>
+<p class="note">As alterações são salvas no Supabase e aparecem na hora no resumo público.</p></section></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"><h2 id="dialogTitle">Confirmar lançamento</h2><p id="question"></p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancelar</button><button value="confirm" id="confirmAction" class="danger">Confirmar</button></form></dialog>
+<footer><p>Desenvolvido por <strong>João Otávio Mota Roriz</strong></p><nav aria-label="Links do autor"><a href="https://roriztechsolutions.vercel.app/">RorizTechSolutions</a> <span aria-hidden="true">·</span> <a href="https://github.com/joaootaviororiz">GitHub</a> <span aria-hidden="true">·</span> <a href="https://www.linkedin.com/in/joaootaviororiz">LinkedIn</a> <span aria-hidden="true">·</span> <a href="https://www.instagram.com/joaootaviororiz/">Instagram</a> <span aria-hidden="true">·</span> <a href="natal-2026-online.html">Página de divulgação</a></nav></footer></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.NATAL_CONFIG = {
+  "url": "https://yxliqfibgqbgkyldgjvg.supabase.co",
+  "publishableKey": "sb_publishable_ZoD0BMrl_sOgWVvsXbHzlA_IphbtMdu"
+};
+</script>
+<script>
+const get = id => document.getElementById(id);
+const currency = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const format = cents => currency.format(cents / 100);
+let entries = [], editing = null, busy = false, client;
+const tableName = 'natal_2026_entries';
+function valid(data) {
+  return Array.isArray(data) && data.every(row => row && typeof row.id === 'string' && ['expense','income'].includes(row.type) && typeof row.description === 'string' && row.description.trim() && row.description.length <= 150 && Number.isSafeInteger(row.cents) && row.cents > 0 && row.cents <= 99999999999 && row.id.length > 0 && row.id.length <= 200) && new Set(data.map(row => row.id)).size === data.length && Number.isSafeInteger(data.reduce((sum,row) => sum + row.cents,0));
+}
+function totals(records = entries) {
+  let expenses = 0, income = 0;
+  for (const row of records) {
+    if (row.type === 'expense') expenses += row.cents;
+    else income += row.cents;
+  }
+  return [expenses,income];
+}
+function showTotals(expenses,income) {
+  get('expenses').textContent = format(expenses);
+  get('income').textContent = format(income);
+  get('balanceLabel').textContent = income < expenses ? 'Falta cobrir' : 'Saldo disponível';
+  get('balanceCard').dataset.state = income < expenses ? 'short' : 'ok';
+  get('balance').textContent = format(Math.abs(income-expenses));
+}
+function render() {
+  showTotals(...totals());
+  const rows = get('rows'), filter = get('filter').value;
+  rows.replaceChildren();
+  for (const entry of entries) {
+    if (filter !== 'all' && filter !== entry.type) continue;
+    const row = rows.insertRow();
+    row.insertCell().textContent = entry.description;
+    const badge = document.createElement('span');
+    badge.className = 'badge ' + entry.type;
+    badge.textContent = entry.type === 'expense' ? 'Despesa' : 'Entrada';
+    row.insertCell().append(badge);
+    const value = row.insertCell();
+    value.className = 'currency';
+    value.textContent = format(entry.cents);
+    const wrap = document.createElement('span');
+    wrap.className = 'actions-cell';
+    row.insertCell().append(wrap);
+    for (const [label,action,style] of [['Editar',() => edit(entry),'small'],['Excluir',() => remove(entry),'small danger']]) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = label; button.className = style;
+      button.setAttribute('aria-label',label + ' ' + entry.description);
+      button.disabled = busy;
+      button.onclick = action;
+      wrap.append(button);
+    }
+  }
+  if (!rows.rows.length) {
+    const empty = rows.insertRow().insertCell();
+    empty.colSpan = 4; empty.textContent = 'Nenhum lançamento para exibir.';
+  }
+}
+function reset() {
+  editing = null; get('entry').reset();
+  get('heading').textContent = 'Novo lançamento'; get('save').textContent = 'Adicionar';
+  get('cancel').hidden = true;
+}
+function edit(entry) {
+  if (busy) return;
+  editing = entry.id;
+  get('kind').value = entry.type;
+  get('description').value = entry.description;
+  get('amount').value = (entry.cents/100).toFixed(2).replace('.',',');
+  get('heading').textContent = 'Editar lançamento'; get('save').textContent = 'Salvar';
+  get('cancel').hidden = false;
+  get('editor').scrollIntoView({block:'start'});
+  get('description').focus({preventScroll:true});
+}
+function ask(title,question,label) {
+  const dialog = get('dialog'); dialog.returnValue = 'cancel';
+  get('dialogTitle').textContent = title; get('question').textContent = question;
+  get('confirmAction').textContent = label;
+  return new Promise(resolve => {
+    dialog.addEventListener('close',() => resolve(dialog.returnValue === 'confirm'),{once:true});
+    dialog.showModal();
+  });
+}
+async function loadEntries() {
+  const result = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const {data,error} = await client.from(tableName).select('id,type,description,cents').order('created_at').order('id').range(offset,offset+pageSize-1);
+    if (error) throw error;
+    result.push(...data);
+    if (data.length < pageSize) break;
+  }
+  if (!valid(result)) throw Error('Lançamentos inválidos');
+  return result;
+}
+async function changeDatabase(write,message,onSuccess) {
+  if (busy) return;
+  busy = true;
+  for (const button of document.querySelectorAll('#editor button,#logout')) button.disabled = true;
+  let saved = false;
+  try {
+    const {error} = await write();
+    if (error) throw error;
+    saved = true;
+    onSuccess();
+    entries = await loadEntries();
+    get('message').textContent = message;
+  } catch {
+    get('message').textContent = saved
+      ? 'Alteração salva. Recarregue a página para atualizar a lista.'
+      : 'Não foi possível salvar. Confira sua conexão e se o seu acesso continua ativo.';
+  } finally {
+    busy = false;
+    for (const button of document.querySelectorAll('#editor button,#logout')) button.disabled = false;
+    render();
+  }
+}
+async function remove(entry) {
+  if (busy || !await ask('Excluir lançamento','Excluir “' + entry.description + '” do resumo público?','Excluir')) return;
+  await changeDatabase(() => client.from(tableName).delete().eq('id',entry.id).select('id').single(),
+    'Lançamento excluído.',() => { if (editing === entry.id) reset(); });
+}
+get('entry').onsubmit = async event => {
+  event.preventDefault();
+  if (busy) return;
+  const description = get('description').value.trim();
+  const amount = get('amount').value.trim();
+  const match = amount.match(/^([0-9]{1,9}|[0-9]{1,3}(?:[.][0-9]{3}){1,2})(?:,([0-9]{1,2}))?$/) || amount.match(/^([0-9]{1,9})[.]([0-9]{1,2})$/);
+  const cents = match ? Number(match[1].replaceAll('.',''))*100 + Number((match[2] || '').padEnd(2,'0')) : 0;
+  if (!description || cents <= 0) {
+    get('message').textContent = 'Informe uma descrição e um valor maior que zero, como 125,50.'; return;
+  }
+  const record = {id:editing ?? crypto.randomUUID(),type:get('kind').value,description,cents};
+  const next = editing === null ? [...entries,record] : entries.map(row => row.id === editing ? record : row);
+  if (!valid(next)) { get('message').textContent = 'Não foi possível salvar esse lançamento.'; return; }
+  const message = editing === null ? 'Lançamento adicionado.' : 'Lançamento atualizado.';
+  const write = editing === null
+    ? () => client.from(tableName).insert(record).select('id').single()
+    : () => client.from(tableName).update({type:record.type,description,cents}).eq('id',record.id).select('id').single();
+  await changeDatabase(write,message,() => { reset(); get('filter').value = 'all'; });
+};
+get('cancel').onclick = reset;
+get('filter').onchange = render;
+const publicUrl = new URL('natal-2026-online.html',location.href);
+get('share').onclick = () => {
+  get('shareUrl').value = publicUrl.href; get('shareBox').hidden = false; get('shareUrl').select();
+};
+get('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(get('shareUrl').value); get('message').textContent = 'Link copiado.'; }
+  catch { get('shareUrl').select(); get('message').textContent = 'Copie o link selecionado.'; }
+};
+async function openAdmin() {
+  const {data:{session}} = await client.auth.getSession();
+  get('admin-form').hidden = Boolean(session);
+  get('login-hint').hidden = Boolean(session);
+  get('admin-title').textContent = session ? 'Painel do organizador' : 'Entrar como organizador';
+  get('logout').hidden = !session;
+  if (!session) return;
+  const {data,error} = await client.from('natal_2026_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if (error || !data) {
+    get('admin-status').textContent = 'Esta conta não tem acesso ao painel administrativo.';
+    return;
+  }
+  get('admin-status').textContent = 'Conectado como ' + session.user.email + '.';
+  entries = await loadEntries();
+  get('summary').hidden = false;
+  get('subtitle').textContent = 'Controle de despesas e contribuições';
+  get('editor').hidden = false;
+  get('ledger-link').hidden = false;
+  render();
+}
+get('admin-form').onsubmit = async event => {
+  event.preventDefault();
+  const submit = event.currentTarget.querySelector('button');
+  submit.disabled = true;
+  try {
+    const {error} = await client.auth.signInWithPassword({
+      email:get('admin-email').value.trim(),password:get('admin-password').value
+    });
+    if (error) { get('admin-status').textContent = 'Confira seu e-mail e sua senha de administrador.'; return; }
+    get('admin-password').value = '';
+    get('admin-status').textContent = '';
+    await openAdmin();
+  } catch { get('admin-status').textContent = 'Não foi possível abrir o painel.'; }
+  finally { submit.disabled = false; }
+};
+get('logout').onclick = async () => {
+  const {error} = await client.auth.signOut();
+  if (error) get('admin-status').textContent = 'Não foi possível sair. Tente de novo.';
+  else location.reload();
+};
+async function start() {
+  try {
+    if (!window.NATAL_CONFIG?.url || !window.NATAL_CONFIG?.publishableKey) throw Error('Configuração ausente');
+    client = window.supabase.createClient(window.NATAL_CONFIG.url,window.NATAL_CONFIG.publishableKey,{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
+    });
+    await openAdmin();
+    get('snapshot').hidden = true;
+  } catch {
+    get('snapshot').textContent = 'Não foi possível carregar o controle. Confira sua conexão e tente novamente.';
+  }
+}
+start();
+</script></body></html>
