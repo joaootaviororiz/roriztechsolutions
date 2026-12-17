@@ -1,0 +1,39 @@
+{
+  "id": "natal-2026-admin",
+  "name": "Natal 2026 · Organizador",
+  "short_name": "Natal ADM",
+  "description": "Área do organizador para lançar despesas e entradas do Natal 2026.",
+  "lang": "pt-BR",
+  "start_url": "natal-2026-admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c0a11",
+  "theme_color": "#1c0a11",
+  "icons": [
+    {
+      "src": "natal-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "natal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "natal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "natal-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

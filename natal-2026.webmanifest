@@ -1,0 +1,39 @@
+{
+  "id": "natal-2026",
+  "name": "Operação Natal 2026",
+  "short_name": "Natal 2026",
+  "description": "Resumo das despesas, entradas e Pix do Natal 2026.",
+  "lang": "pt-BR",
+  "start_url": "natal-2026-online.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c0a11",
+  "theme_color": "#1c0a11",
+  "icons": [
+    {
+      "src": "natal-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "natal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "natal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "natal-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
