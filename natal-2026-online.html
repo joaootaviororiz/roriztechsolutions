@@ -39,8 +39,8 @@ tbody tr:nth-child(even){background:#f3e7db}tbody tr:nth-child(odd){background:#
 <div id="editor" hidden><section><h2 id="heading">Novo lançamento</h2><form class="form" id="entry">
 <label>Tipo<select id="kind"><option value="expense">Despesa</option><option value="income">Entrada</option></select></label><label>Descrição<input id="description" maxlength="150" required></label><label>Valor (R$)<input id="amount" inputmode="decimal" placeholder="0,00" required></label><button class="primary" id="save">Adicionar</button><button type="button" id="cancel" hidden>Cancelar</button></form></section>
 <section id="ledger"><h2>Lançamentos</h2><label>Mostrar<select id="filter"><option value="all">Todos</option><option value="expense">Despesas</option><option value="income">Entradas</option></select></label><div class="scroll"><table><thead><tr><th scope="col">Descrição</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<div class="actions"><button id="share">Gerar link do resumo atualizado</button><button id="backup">Baixar backup</button><button id="restore">Importar backup antigo</button><input type="file" id="file" accept=".json,application/json" hidden></div><div id="shareBox" hidden><label class="note">Link para compartilhar totais e lançamentos<input id="shareUrl" readonly></label><button id="copy">Copiar link</button></div>
-<p class="note" id="message" role="status"></p><p class="note">As alterações são salvas no Supabase e passam a aparecer no resumo público. O backup é opcional.</p></div>
+<div class="actions"><button id="share">Gerar link do resumo atualizado</button></div><div id="shareBox" hidden><label class="note">Link para compartilhar totais e lançamentos<input id="shareUrl" readonly></label><button id="copy">Copiar link</button></div>
+<p class="note" id="message" role="status"></p><p class="note">As alterações são salvas no Supabase e passam a aparecer no resumo público.</p></div>
 <dialog id="dialog" aria-labelledby="dialogTitle"><h2 id="dialogTitle">Confirmar lançamento</h2><p id="question"></p><form method="dialog" class="actions note"><button value="cancel" autofocus>Cancelar</button><button value="confirm" id="confirmAction" class="danger">Confirmar</button></form></dialog>
 <footer><p>Desenvolvido por <strong>João Otávio Mota Roriz</strong></p><nav aria-label="Links do autor"><a href="https://roriztechsolutions.vercel.app/">RorizTechSolutions</a> <span aria-hidden="true">·</span> <a href="https://github.com/joaootaviororiz">GitHub</a> <span aria-hidden="true">·</span> <a href="https://www.linkedin.com/in/joaootaviororiz">LinkedIn</a> <span aria-hidden="true">·</span> <a href="https://www.instagram.com/joaootaviororiz/">Instagram</a></nav></footer></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -184,25 +184,6 @@ get('entry').onsubmit = async event => {
 };
 get('cancel').onclick = reset;
 get('filter').onchange = render;
-get('backup').onclick = () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(entries,null,2)],{type:'application/json'}));
-  const link = document.createElement('a'); link.href = url; link.download = 'backup-natal-2026.json'; link.click();
-  setTimeout(() => URL.revokeObjectURL(url),1000);
-};
-get('restore').onclick = () => get('file').click();
-get('file').onchange = async event => {
-  const file = event.target.files[0]; event.target.value = ''; if (!file || busy) return;
-  let backup;
-  try {
-    backup = JSON.parse(await file.text());
-    if (!valid(backup)) throw Error('Backup inválido');
-  } catch { get('message').textContent = 'Selecione um backup gerado pelo controle.'; return; }
-  if (!backup.length) { get('message').textContent = 'O backup está vazio.'; return; }
-  if (!await ask('Importar backup','Publicar os lançamentos novos do backup no resumo? Os IDs já existentes serão preservados.','Importar')) return;
-  const rows = backup.map(({id,type,description,cents}) => ({id,type,description,cents}));
-  await changeDatabase(() => client.from(tableName).upsert(rows,{onConflict:'id',ignoreDuplicates:true}),
-    'Importação concluída.',() => { reset(); get('filter').value = 'all'; });
-};
 const publicUrl = new URL(location.pathname,location.origin);
 get('public-view').href = publicUrl.href;
 get('share').onclick = () => {
