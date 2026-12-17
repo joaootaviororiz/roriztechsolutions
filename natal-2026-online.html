@@ -98,7 +98,11 @@ table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-
 th{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:10px 12px;border-bottom:1px solid var(--line)}
 td{padding:13px 12px;border-bottom:1px solid var(--line-soft);overflow-wrap:anywhere;transition:background .2s}
 tbody tr:last-child td{border-bottom:0}
-tbody tr:hover td{background:rgba(255,255,255,.05)}
+tbody tr:nth-child(odd) td{background:rgba(255,255,255,.1)}
+tbody tr:nth-child(even) td{background:rgba(0,0,0,.28)}
+tbody td{border-bottom:0}
+tbody td:first-child{border-radius:10px 0 0 10px}tbody td:last-child{border-radius:0 10px 10px 0}
+tbody tr:hover td{background:rgba(242,198,109,.13)}
 td.currency{white-space:nowrap;font-weight:700;text-align:right}
 th:last-child,td:last-child{text-align:right}
 td .actions-cell{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -144,7 +148,10 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
   #ledger table,#ledger tbody{display:block}
   #ledger tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:14px 2px;border-bottom:1px solid var(--line-soft)}
   #ledger tr:last-child{border-bottom:0}
-  #ledger td{display:block;padding:0;border:0;background:none!important}
+  #ledger td{display:block;padding:0;border:0;background:none!important;border-radius:0!important}
+  #ledger tr{padding:14px 12px;border-radius:12px;border-bottom:0}
+  #ledger tbody tr:nth-child(odd){background:rgba(255,255,255,.1)}
+  #ledger tbody tr:nth-child(even){background:rgba(0,0,0,.28)}
   #ledger td:first-child{grid-column:1/-1;font-weight:700}
   #ledger td:last-child{grid-column:1/-1;text-align:left}
   #ledger .actions-cell{justify-content:flex-start}
