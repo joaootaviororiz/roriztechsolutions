@@ -92,6 +92,8 @@ button:disabled{opacity:.5;cursor:progress;transform:none}
 .primary:hover{background:linear-gradient(135deg,#fff0c8,#f7d184 45%,var(--gold));box-shadow:0 14px 34px -10px rgba(242,198,109,.9),inset 0 1px 0 rgba(255,255,255,.7)}
 .danger{color:#ffd9d9;background:rgba(255,99,99,.16);border-color:rgba(255,143,143,.4)}
 .danger:hover{background:rgba(255,99,99,.28);border-color:rgba(255,143,143,.6)}
+.pay{white-space:nowrap;color:var(--gold);background:rgba(242,198,109,.14);border-color:rgba(242,198,109,.4)}
+.pay[aria-pressed="true"]{color:var(--green);background:rgba(95,211,154,.16);border-color:rgba(95,211,154,.45)}
 .small{min-height:36px;padding:7px 14px;font-size:.84rem}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
@@ -112,6 +114,10 @@ td .actions-cell{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
 .badge.expense{background:rgba(255,143,143,.14);color:#ffc0c0}
 .badge.income{background:rgba(95,211,154,.14);color:var(--green)}
+.badge.paid{background:rgba(95,211,154,.16);color:var(--green)}
+.badge.due{background:rgba(242,198,109,.16);color:var(--gold)}
+.pay-totals{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:.92rem}
+.pay-totals strong{color:var(--green);font-variant-numeric:tabular-nums}.pay-totals .due strong{color:var(--gold)}
 #shared-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 #shared-ledger[hidden]{display:none}
 #shared-ledger section{margin:0}
@@ -122,7 +128,7 @@ td .actions-cell{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex
 .pix-key{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:16px 18px;border-radius:var(--radius-sm);background:rgba(0,0,0,.22);border:1px dashed rgba(242,198,109,.45)}
 #pix-key{font-weight:800;font-size:1.05rem;overflow-wrap:anywhere;color:var(--ink)}
 .pix-key small{display:block;color:var(--mute);font-weight:600}
-#pix-status:not(:empty),#message:not(:empty),#admin-status:not(:empty){color:var(--gold)}
+#pix-status:not(:empty),#message:not(:empty),#ledger-message:not(:empty),#admin-status:not(:empty){color:var(--gold)}
 
 /* diálogo */
 dialog{color:var(--ink);background:rgba(40,12,20,.82);padding:26px;max-width:min(440px,calc(100% - 32px));border-radius:var(--radius)}
@@ -156,7 +162,8 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
   #ledger tbody tr:nth-child(odd){background:rgba(255,255,255,.1)}
   #ledger tbody tr:nth-child(even){background:rgba(0,0,0,.28)}
   #ledger td:first-child{grid-column:1/-1;font-weight:700}
-  #ledger td:last-child{grid-column:1/-1;text-align:left}
+  #ledger td:last-child,#ledger td.status{grid-column:1/-1;text-align:left}
+  #ledger td.status:empty{display:none}
   #ledger .actions-cell{justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -223,7 +230,8 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
 <div id="editor" hidden><section><h2 id="heading">Novo lançamento</h2><form class="form" id="entry">
 <label>Tipo<select id="kind"><option value="income" selected>Entrada</option><option value="expense">Despesa</option></select></label><label>Descrição<input id="description" maxlength="150" placeholder="Ex.: Pix da Maria" required></label><label>Valor (R$)<input id="amount" inputmode="decimal" placeholder="0,00" required></label><button class="primary" id="save">Adicionar</button><button type="button" id="cancel" hidden>Cancelar</button></form>
 <p class="note" id="message" role="status"></p></section>
-<section id="ledger"><h2>Lançamentos</h2><label>Mostrar<select id="filter"><option value="all">Todos</option><option value="expense">Despesas</option><option value="income">Entradas</option></select></label><div class="scroll"><table><thead><tr><th scope="col">Descrição</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section id="ledger"><h2>Lançamentos</h2><p class="pay-totals" style="margin-bottom:14px"><span>Já pago: <strong id="paid-total">—</strong></span><span class="due">Falta pagar: <strong id="due-total">—</strong></span></p><label>Mostrar<select id="filter"><option value="all">Todos</option><option value="due">Despesas a pagar</option><option value="expense">Despesas</option><option value="income">Entradas</option></select></label><div class="scroll"><table><thead><tr><th scope="col">Descrição</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="ledger-message" role="status"></p><p class="note">Toque em “A pagar” quando quitar uma despesa. Toque de novo para desfazer.</p>
 <div class="actions"><button id="share" type="button">🔗 Gerar link do resumo</button></div><div id="shareBox" class="actions" hidden><label class="note" style="flex:1 1 260px">Link para compartilhar totais e lançamentos<input id="shareUrl" readonly></label><button id="copy" type="button" class="primary">Copiar link</button></div>
 <p class="note">As alterações são salvas no Supabase e aparecem na hora no resumo público.</p></section></div>
 <dialog id="dialog" aria-labelledby="dialogTitle"><h2 id="dialogTitle">Confirmar lançamento</h2><p id="question"></p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancelar</button><button value="confirm" id="confirmAction" class="danger">Confirmar</button></form></dialog>
@@ -252,6 +260,16 @@ function totals(records = entries) {
   }
   return [expenses,income];
 }
+function showPayTotals(records) {
+  let paid = 0, due = 0;
+  for (const row of records) {
+    if (row.type !== 'expense') continue;
+    if (row.paid) paid += row.cents;
+    else due += row.cents;
+  }
+  get('paid-total').textContent = format(paid);
+  get('due-total').textContent = format(due);
+}
 function showTotals(expenses,income) {
   get('expenses').textContent = format(expenses);
   get('income').textContent = format(income);
@@ -261,10 +279,11 @@ function showTotals(expenses,income) {
 }
 function render() {
   showTotals(...totals());
+  showPayTotals(entries);
   const rows = get('rows'), filter = get('filter').value;
   rows.replaceChildren();
   for (const entry of entries) {
-    if (filter !== 'all' && filter !== entry.type) continue;
+    if (filter === 'due' ? entry.type !== 'expense' || entry.paid : filter !== 'all' && filter !== entry.type) continue;
     const row = rows.insertRow();
     row.insertCell().textContent = entry.description;
     const badge = document.createElement('span');
@@ -274,6 +293,18 @@ function render() {
     const value = row.insertCell();
     value.className = 'currency';
     value.textContent = format(entry.cents);
+    const status = row.insertCell();
+    status.className = 'status';
+    if (entry.type === 'expense') {
+      const pay = document.createElement('button');
+      pay.type = 'button'; pay.className = 'small pay';
+      pay.textContent = entry.paid ? '✓ Pago' : 'A pagar';
+      pay.setAttribute('aria-pressed',String(Boolean(entry.paid)));
+      pay.setAttribute('aria-label',(entry.paid ? 'Pago: ' : 'A pagar: ') + entry.description);
+      pay.disabled = busy;
+      pay.onclick = () => togglePaid(entry);
+      status.append(pay);
+    }
     const wrap = document.createElement('span');
     wrap.className = 'actions-cell';
     row.insertCell().append(wrap);
@@ -288,7 +319,7 @@ function render() {
   }
   if (!rows.rows.length) {
     const empty = rows.insertRow().insertCell();
-    empty.colSpan = 4; empty.textContent = 'Nenhum lançamento para exibir.';
+    empty.colSpan = 5; empty.textContent = 'Nenhum lançamento para exibir.';
   }
 }
 function reset() {
@@ -320,7 +351,7 @@ async function loadEntries() {
   const result = [];
   const pageSize = 500;
   for (let offset = 0; ; offset += pageSize) {
-    const {data,error} = await client.from(tableName).select('id,type,description,cents').order('created_at').order('id').range(offset,offset+pageSize-1);
+    const {data,error} = await client.from(tableName).select('id,type,description,cents,paid').order('created_at').order('id').range(offset,offset+pageSize-1);
     if (error) throw error;
     result.push(...data);
     if (data.length < pageSize) break;
@@ -349,6 +380,15 @@ async function changeDatabase(write,message,onSuccess) {
     for (const button of document.querySelectorAll('#editor button,#logout')) button.disabled = false;
     render();
   }
+}
+async function togglePaid(entry) {
+  if (busy) return;
+  const paid = !entry.paid;
+  get('ledger-message').textContent = '';
+  await changeDatabase(() => client.from(tableName).update({paid}).eq('id',entry.id).select('id').single(),
+    '“' + entry.description + (paid ? '” marcada como paga.' : '” voltou para a pagar.'),() => {});
+  get('ledger-message').textContent = get('message').textContent;
+  get('message').textContent = '';
 }
 async function remove(entry) {
   if (busy || !await ask('Excluir lançamento','Excluir “' + entry.description + '” do resumo público?','Excluir')) return;

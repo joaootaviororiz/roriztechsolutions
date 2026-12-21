@@ -112,6 +112,10 @@ td .actions-cell{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
 .badge.expense{background:rgba(255,143,143,.14);color:#ffc0c0}
 .badge.income{background:rgba(95,211,154,.14);color:var(--green)}
+.badge.paid{background:rgba(95,211,154,.16);color:var(--green)}
+.badge.due{background:rgba(242,198,109,.16);color:var(--gold)}
+.pay-totals{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:.92rem}
+.pay-totals strong{color:var(--green);font-variant-numeric:tabular-nums}.pay-totals .due strong{color:var(--gold)}
 #shared-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 #shared-ledger[hidden]{display:none}
 #shared-ledger section{margin:0}
@@ -147,6 +151,10 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
   .form button{flex:1 1 100%}
   footer{flex-direction:column;align-items:flex-start;bottom:8px}
   body{padding-bottom:140px}
+  #shared-ledger th,#shared-ledger td{padding-left:8px;padding-right:8px}
+  #shared-ledger td:first-child{overflow-wrap:break-word}
+  #shared-ledger td{font-size:.95rem}
+  #shared-ledger .badge{padding:4px 8px}
   #ledger thead{display:none}
   #ledger table,#ledger tbody{display:block}
   #ledger tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:14px 2px;border-bottom:1px solid var(--line-soft)}
@@ -216,7 +224,7 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
 <button id="copy-pix" type="button" class="primary">Copiar chave Pix</button></div><p id="pix-status" class="note" role="status"></p>
 </section>
 <div id="shared-ledger" hidden>
-<section aria-labelledby="shared-expense-title"><h2 id="shared-expense-title">Despesas</h2><table><thead><tr><th scope="col">Descrição</th><th scope="col">Valor</th></tr></thead><tbody id="shared-expenses"></tbody></table></section>
+<section aria-labelledby="shared-expense-title"><h2 id="shared-expense-title">Despesas</h2><p class="pay-totals" style="margin-bottom:12px"><span>Já pago: <strong id="paid-total">—</strong></span><span class="due">Falta pagar: <strong id="due-total">—</strong></span></p><table><thead><tr><th scope="col">Descrição</th><th scope="col">Situação</th><th scope="col">Valor</th></tr></thead><tbody id="shared-expenses"></tbody></table></section>
 <section aria-labelledby="shared-income-title"><h2 id="shared-income-title">Entradas</h2><table><thead><tr><th scope="col">Descrição</th><th scope="col">Valor</th></tr></thead><tbody id="shared-income"></tbody></table></section>
 </div>
 <footer><p>Desenvolvido por <strong>João Otávio Mota Roriz</strong></p><nav aria-label="Links do autor"><a href="https://roriztechsolutions.vercel.app/">RorizTechSolutions</a> <span aria-hidden="true">·</span> <a href="https://github.com/joaootaviororiz">GitHub</a> <span aria-hidden="true">·</span> <a href="https://www.linkedin.com/in/joaootaviororiz">LinkedIn</a> <span aria-hidden="true">·</span> <a href="https://www.instagram.com/joaootaviororiz/">Instagram</a> <span aria-hidden="true">·</span> <a href="natal-2026-admin.html">Área do organizador</a></nav></footer></main>
@@ -244,6 +252,16 @@ function totals(records) {
   }
   return [expenses,income];
 }
+function showPayTotals(records) {
+  let paid = 0, due = 0;
+  for (const row of records) {
+    if (row.type !== 'expense') continue;
+    if (row.paid) paid += row.cents;
+    else due += row.cents;
+  }
+  get('paid-total').textContent = format(paid);
+  get('due-total').textContent = format(due);
+}
 function showTotals(expenses,income) {
   get('expenses').textContent = format(expenses);
   get('income').textContent = format(income);
@@ -255,7 +273,7 @@ async function loadEntries(client) {
   const result = [];
   const pageSize = 500;
   for (let offset = 0; ; offset += pageSize) {
-    const {data,error} = await client.from(tableName).select('id,type,description,cents').order('created_at').order('id').range(offset,offset+pageSize-1);
+    const {data,error} = await client.from(tableName).select('id,type,description,cents,paid').order('created_at').order('id').range(offset,offset+pageSize-1);
     if (error) throw error;
     result.push(...data);
     if (data.length < pageSize) break;
@@ -270,13 +288,19 @@ function renderSharedRows(id,records,type) {
     if (record.type !== type) continue;
     const row = table.insertRow();
     row.insertCell().textContent = record.description;
+    if (type === 'expense') {
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (record.paid ? 'paid' : 'due');
+      badge.textContent = record.paid ? '✓ Pago' : 'A pagar';
+      row.insertCell().append(badge);
+    }
     const amount = row.insertCell();
     amount.className = 'currency';
     amount.textContent = format(record.cents);
   }
   if (!table.rows.length) {
     const empty = table.insertRow().insertCell();
-    empty.colSpan = 2;
+    empty.colSpan = type === 'expense' ? 3 : 2;
     empty.textContent = type === 'expense' ? 'Nenhuma despesa registrada.' : 'Nenhuma entrada registrada.';
   }
 }
@@ -296,6 +320,7 @@ async function start() {
     });
     const records = await loadEntries(client);
     showTotals(...totals(records));
+    showPayTotals(records);
     renderSharedRows('shared-expenses',records,'expense');
     renderSharedRows('shared-income',records,'income');
     get('shared-ledger').hidden = false;
