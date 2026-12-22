@@ -124,6 +124,7 @@ td .actions-cell{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex
 .badge.due{background:rgba(242,198,109,.16);color:var(--gold)}
 .pay-totals{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:.92rem}
 .pay-totals strong{color:var(--green);font-variant-numeric:tabular-nums}.pay-totals .due strong{color:var(--gold)}
+.pay-totals .cash[data-negative="true"] strong{color:var(--red)}
 #shared-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 #shared-ledger[hidden]{display:none}
 #shared-ledger section{margin:0}
@@ -237,7 +238,7 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
 <div id="editor" hidden><section><h2 id="heading">Novo lançamento</h2><form class="form" id="entry">
 <label>Tipo<select id="kind"><option value="income" selected>Entrada</option><option value="expense">Despesa</option></select></label><label>Descrição<input id="description" maxlength="150" placeholder="Ex.: Pix da Maria" required></label><label>Valor (R$)<input id="amount" inputmode="decimal" placeholder="0,00" required></label><button class="primary" id="save">Adicionar</button><button type="button" id="cancel" hidden>Cancelar</button></form>
 <p class="note" id="message" role="status"></p></section>
-<section id="ledger"><h2>Lançamentos</h2><p class="pay-totals" style="margin-bottom:14px"><span>Já pago: <strong id="paid-total">—</strong></span><span class="due">Falta pagar: <strong id="due-total">—</strong></span></p><label>Mostrar<select id="filter"><option value="all">Todos</option><option value="due">Despesas a pagar</option><option value="expense">Despesas</option><option value="income">Entradas</option></select></label><div class="scroll"><table><thead><tr><th scope="col">Descrição</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section id="ledger"><h2>Lançamentos</h2><p class="pay-totals" style="margin-bottom:14px"><span>Já pago: <strong id="paid-total">—</strong></span><span class="due">Falta pagar: <strong id="due-total">—</strong></span><span class="cash">Em caixa: <strong id="cash-total">—</strong></span></p><label>Mostrar<select id="filter"><option value="all">Todos</option><option value="due">Despesas a pagar</option><option value="expense">Despesas</option><option value="income">Entradas</option></select></label><div class="scroll"><table><thead><tr><th scope="col">Descrição</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="note" id="ledger-message" role="status"></p><p class="note">Toque em “A pagar” quando quitar uma despesa. Toque de novo para desfazer.</p>
 <div class="actions"><button id="share" type="button">🔗 Gerar link do resumo</button></div><div id="shareBox" class="actions" hidden><label class="note" style="flex:1 1 260px">Link para compartilhar totais e lançamentos<input id="shareUrl" readonly></label><button id="copy" type="button" class="primary">Copiar link</button></div>
 <p class="note">As alterações são salvas no Supabase e aparecem na hora no resumo público.</p></section></div>
@@ -280,6 +281,8 @@ function showPayTotals(records) {
   const cash = totals(records)[1] - paid;
   get('cash').textContent = format(cash);
   get('cashCard').dataset.negative = cash < 0;
+  get('cash-total').textContent = format(cash);
+  get('cash-total').parentElement.dataset.negative = cash < 0;
 }
 function showTotals(expenses,income) {
   get('expenses').textContent = format(expenses);

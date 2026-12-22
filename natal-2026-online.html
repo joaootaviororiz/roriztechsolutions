@@ -121,6 +121,7 @@ td .actions-cell{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex
 .badge.due{background:rgba(242,198,109,.16);color:var(--gold)}
 .pay-totals{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:.92rem}
 .pay-totals strong{color:var(--green);font-variant-numeric:tabular-nums}.pay-totals .due strong{color:var(--gold)}
+.pay-totals .cash[data-negative="true"] strong{color:var(--red)}
 #shared-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 #shared-ledger[hidden]{display:none}
 #shared-ledger section{margin:0}
@@ -229,7 +230,7 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
 <button id="copy-pix" type="button" class="primary">Copiar chave Pix</button></div><p id="pix-status" class="note" role="status"></p>
 </section>
 <div id="shared-ledger" hidden>
-<section aria-labelledby="shared-expense-title"><h2 id="shared-expense-title">Despesas</h2><p class="pay-totals" style="margin-bottom:12px"><span>Já pago: <strong id="paid-total">—</strong></span><span class="due">Falta pagar: <strong id="due-total">—</strong></span></p><table><thead><tr><th scope="col">Descrição</th><th scope="col">Situação</th><th scope="col">Valor</th></tr></thead><tbody id="shared-expenses"></tbody></table></section>
+<section aria-labelledby="shared-expense-title"><h2 id="shared-expense-title">Despesas</h2><p class="pay-totals" style="margin-bottom:12px"><span>Já pago: <strong id="paid-total">—</strong></span><span class="due">Falta pagar: <strong id="due-total">—</strong></span><span class="cash">Em caixa: <strong id="cash-total">—</strong></span></p><table><thead><tr><th scope="col">Descrição</th><th scope="col">Situação</th><th scope="col">Valor</th></tr></thead><tbody id="shared-expenses"></tbody></table></section>
 <section aria-labelledby="shared-income-title"><h2 id="shared-income-title">Entradas</h2><table><thead><tr><th scope="col">Descrição</th><th scope="col">Valor</th></tr></thead><tbody id="shared-income"></tbody></table></section>
 </div>
 <footer><p>Desenvolvido por <strong>João Otávio Mota Roriz</strong></p><nav aria-label="Links do autor"><a href="https://roriztechsolutions.vercel.app/">RorizTechSolutions</a> <span aria-hidden="true">·</span> <a href="https://github.com/joaootaviororiz">GitHub</a> <span aria-hidden="true">·</span> <a href="https://www.linkedin.com/in/joaootaviororiz">LinkedIn</a> <span aria-hidden="true">·</span> <a href="https://www.instagram.com/joaootaviororiz/">Instagram</a> <span aria-hidden="true">·</span> <a href="natal-2026-admin.html">Área do organizador</a></nav></footer></main>
@@ -267,6 +268,9 @@ function showPayTotals(records) {
   }
   get('paid-total').textContent = format(paid);
   get('due-total').textContent = format(due);
+  const cash = totals(records)[1] - paid;
+  get('cash-total').textContent = format(cash);
+  get('cash-total').parentElement.dataset.negative = cash < 0;
 }
 function showTotals(expenses,income) {
   get('expenses').textContent = format(expenses);
