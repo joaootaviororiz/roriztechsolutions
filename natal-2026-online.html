@@ -185,7 +185,7 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
   const canvas = document.getElementById('snow'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   let width = 0, height = 0, flakes = [], last = 0, frame = 0;
-  const flake = () => ({x:Math.random()*width,y:Math.random()*height,r:1.5+Math.random()*2.8,speed:18+Math.random()*34,sway:8+Math.random()*16,phase:Math.random()*6.28,alpha:.35+Math.random()*.5});
+  const flake = () => ({x:Math.random()*width,y:Math.random()*height,r:1.5+Math.random()*2.8,speed:18+Math.random()*34,sway:8+Math.random()*16,phase:Math.random()*6.28,alpha:.35+Math.random()*.5,vx:0,vy:0,stir:0});
   function resize() {
     const ratio = Math.min(devicePixelRatio || 1,2), oldWidth = width;
     width = canvas.clientWidth; height = canvas.clientHeight;
@@ -198,15 +198,19 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
     ctx.clearRect(0,0,width,height);
     ctx.fillStyle = '#fff';
     for (const f of flakes) {
-      ctx.globalAlpha = f.alpha;
-      ctx.beginPath(); ctx.arc(f.x+Math.sin(f.phase)*f.sway,f.y,f.r,0,6.2832); ctx.fill();
+      ctx.globalAlpha = Math.min(1,f.alpha+f.stir*.4);
+      ctx.beginPath(); ctx.arc(f.x+Math.sin(f.phase)*f.sway,f.y,f.r*(1+f.stir*.45),0,6.2832); ctx.fill();
     }
   }
   function tick(now) {
     const dt = Math.min((now-last)/1000,.05); last = now;
     for (const f of flakes) {
-      f.y += f.speed*dt; f.phase += dt*.8;
+      f.x += f.vx*dt; f.y += (f.speed+f.vy)*dt;
+      f.phase += dt*(.8+f.stir*7);
+      f.vx *= Math.exp(-2.4*dt); f.vy *= Math.exp(-2.4*dt); f.stir *= Math.exp(-1.3*dt);
       if (f.y > height+5) { f.y = -5; f.x = Math.random()*width; }
+      if (f.x < -30) f.x = width+20; else if (f.x > width+30) f.x = -20;
+      if (f.y < -40) f.y = -40;
     }
     draw(); frame = requestAnimationFrame(tick);
   }
@@ -215,6 +219,26 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
     if (still.matches || document.hidden) return;
     last = performance.now(); frame = requestAnimationFrame(tick);
   }
+  // o mouse ou o dedo empurra e balança os flocos por perto
+  let px = null, py = null, moved = 0;
+  function stir(x,y,power) {
+    if (still.matches) return;
+    const now = performance.now(), fresh = px !== null && now-moved < 120;
+    const dx = fresh ? Math.max(-40,Math.min(40,x-px)) : 0, dy = fresh ? Math.max(-40,Math.min(40,y-py)) : 0;
+    px = x; py = y; moved = now;
+    const reach = 120;
+    for (const f of flakes) {
+      const ox = f.x+Math.sin(f.phase)*f.sway-x, oy = f.y-y, dist = Math.hypot(ox,oy) || 1;
+      if (dist > reach) continue;
+      const near = 1-dist/reach;
+      f.vx = Math.max(-420,Math.min(420,f.vx+(ox/dist*power+dx*5)*near));
+      f.vy = Math.max(-420,Math.min(420,f.vy+(oy/dist*power+dy*5)*near));
+      f.stir = Math.min(1,f.stir+near*.6);
+    }
+  }
+  addEventListener('pointermove',event => { if (event.pointerType !== 'touch') stir(event.clientX,event.clientY,45); },{passive:true});
+  addEventListener('pointerdown',event => { px = null; stir(event.clientX,event.clientY,260); },{passive:true});
+  addEventListener('touchmove',event => { for (const touch of event.touches) stir(touch.clientX,touch.clientY,60); },{passive:true});
   addEventListener('resize',resize);
   document.addEventListener('visibilitychange',play);
   still.addEventListener?.('change',play);
