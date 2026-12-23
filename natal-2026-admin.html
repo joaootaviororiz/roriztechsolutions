@@ -61,7 +61,6 @@ header a:not([hidden]){display:inline-flex;margin-top:16px}
 .summary strong{display:block;margin-top:8px;color:var(--ink);font-size:1.75rem;font-weight:800;letter-spacing:-.02em;text-transform:none;font-variant-numeric:tabular-nums}
 .summary article:nth-child(1) strong{color:#ffb4b4}
 .summary article:nth-child(2) strong{color:var(--green)}
-.summary small{display:block;margin-top:4px;font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none}
 #cashCard strong{color:var(--green)}#cashCard[data-negative="true"] strong{color:var(--red)}
 .summary article:last-child{background:linear-gradient(135deg,rgba(242,198,109,.2),rgba(242,198,109,.05));border-color:rgba(242,198,109,.4)}
 .summary article:last-child strong{color:var(--gold)}
@@ -247,7 +246,7 @@ footer nav{display:flex;gap:0 .45em;flex-wrap:wrap}
 })();
 </script>
 <main><header><p class="eyebrow">✨ 25 de dezembro</p><h1>Operação Natal 2026</h1><p id="subtitle">Área do organizador</p><a id="ledger-link" class="btn small" href="#ledger" hidden>Ver lançamentos ↓</a></header>
-<div class="summary" id="summary" aria-live="polite" hidden><article>Despesas cadastradas<strong id="expenses">—</strong></article><article>Entradas recebidas<strong id="income">—</strong></article><article id="cashCard">Em caixa<strong id="cash">—</strong><small>Entradas menos despesas pagas</small></article><article id="balanceCard"><span id="balanceLabel">Falta cobrir</span><strong id="balance">—</strong></article></div>
+<div class="summary" id="summary" aria-live="polite" hidden><article>Despesas cadastradas<strong id="expenses">—</strong></article><article>Entradas recebidas<strong id="income">—</strong></article><article id="cashCard">Em caixa<strong id="cash">—</strong></article><article id="balanceCard"><span id="balanceLabel">Falta cobrir</span><strong id="balance">—</strong></article></div>
 <p id="snapshot" class="note" role="status">Carregando lançamentos…</p>
 <section id="admin-access" aria-labelledby="admin-title">
 <h2 id="admin-title">Entrar como organizador</h2><p class="note" id="login-hint" style="margin:-6px 0 14px">Entre com seu e-mail e senha de administrador para adicionar, editar e excluir lançamentos.</p>
